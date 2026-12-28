@@ -21,7 +21,7 @@ LEFTHOOK_BIN     ?= $(LEFTHOOK_DIR)/lefthook
 
 .PHONY: all build build-all install test test-short vet lint tidy clean check fmt fmt-check sec ci \
         validate plan mutation fuzz fuzz-extended help \
-        coverage-gate integration-coverage-gate \
+        coverage-gate integration-coverage-gate quality-gates \
         container-build container-test container-run container-push \
         secrets-scan-staged lefthook-bootstrap lefthook-install lefthook-run lefthook
 
@@ -87,6 +87,9 @@ coverage-gate:
 ## integration-coverage-gate: run //go:build integration tests with coverage and fail if below COVERAGE_MIN (no-op if no integration-tagged files exist)
 integration-coverage-gate:
 	@COVERAGE_MIN="$(COVERAGE_MIN)" ./scripts/hooks/check_integration_coverage_gate.sh
+
+## quality-gates: strict pre-promotion gate (nakedgo + test + coverage-gate + sec) — required by the shared lefthook complex tier
+quality-gates: nakedgo test coverage-gate sec
 
 ## ci: local equivalent of CI gate (fmt-check + vet + lint + nakedgo + test + coverage-gate + sec)
 ci: fmt-check vet lint nakedgo test coverage-gate sec
