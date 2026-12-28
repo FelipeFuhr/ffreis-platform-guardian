@@ -11,8 +11,11 @@
 # builder base image — these are Go stdlib (net/mail, mime) CVEs fixed in
 # Go 1.25.11+, and the compiled binary embeds whichever stdlib version built
 # it regardless of go.mod's `toolchain` directive actually taking effect in
-# this build environment. 1.25.12-alpine matches go.mod's toolchain pin.
-FROM golang:1.25.12-alpine AS builder
+# this build environment. 1.26.12-alpine matches go.mod's `go 1.26.0` /
+# `toolchain go1.26.12` pins (bumped in a later commit to clear 5 more
+# reachable stdlib CVEs); go.mod's `go` directive otherwise rejects this
+# image's older Go with "go.mod requires go >= 1.26.0".
+FROM golang:1.26.12-alpine AS builder
 
 WORKDIR /src
 
